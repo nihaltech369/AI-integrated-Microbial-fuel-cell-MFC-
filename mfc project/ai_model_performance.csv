@@ -1,0 +1,7 @@
+Metric,Value
+Voltage RMSE,0.0271V
+Voltage MAE,0.0237V
+Voltage Accuracy,94.13%
+Temperature RMSE,2.6795°C
+Temperature MAE,2.6690°C
+Temperature Accuracy,90.94%

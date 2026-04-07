@@ -1,0 +1,92 @@
+{
+  "timestamp": "2025-10-19T06:29:23.453858",
+  "system_status": {
+    "voltage": {
+      "value": 0.33636363636363636,
+      "trend": 0.0034402254461955942,
+      "status": "WARNING"
+    },
+    "temperature": {
+      "value": -1.1833333333333336,
+      "trend": 2.1387850955015133
+    },
+    "humidity": {
+      "value": 34.196969696969695
+    },
+    "efficiency": 22.424242424242426
+  },
+  "recommendations": [
+    {
+      "type": "voltage",
+      "level": "warning",
+      "title": "\u26a0\ufe0f Warning: Low Voltage",
+      "message": "MFC voltage is below optimal range (0.5V-1.0V)",
+      "actions": [
+        "Add fresh substrate (glucose/acetate)",
+        "Check pH level (optimal: 6.5-7.5)",
+        "Increase substrate concentration by 20%",
+        "Monitor bacterial activity"
+      ]
+    },
+    {
+      "type": "temperature",
+      "level": "warning",
+      "title": "\u2744\ufe0f Temperature Too Low",
+      "message": "Current: -1.2\u00b0C (Optimal: 25-35\u00b0C)",
+      "actions": [
+        "Increase ambient temperature",
+        "Use heating pad or water bath",
+        "Target temperature: 25\u00b0C minimum",
+        "Low temperature reduces bacterial metabolism"
+      ]
+    }
+  ],
+  "alerts": [
+    {
+      "type": "trend",
+      "severity": "info",
+      "title": "\ud83d\udcc8 Voltage Increasing",
+      "message": "Voltage rising at 0.344V per 100 readings",
+      "recommendation": "Bacterial culture is growing well - optimal conditions"
+    }
+  ],
+  "optimizations": [
+    "\ud83d\udd25 INCREASE TEMPERATURE \u2192 Expected voltage gain: +15-25%",
+    "\ud83e\udd64 SUBSTRATE OPTIMAL \u2192 Bacteria are well-fed",
+    "\u2697\ufe0f CHECK pH \u2192 Target: 6.5-7.5 (neutral is best)",
+    "\ud83d\udcca If pH < 6.0 \u2192 Add 0.1M NaOH (drop by drop)",
+    "\ud83d\udcca If pH > 8.0 \u2192 Add 0.1M HCl (drop by drop)",
+    "\ud83d\udca8 ANODE CHAMBER \u2192 Ensure ANAEROBIC (no oxygen)",
+    "\ud83d\udca8 CATHODE CHAMBER \u2192 Ensure AEROBIC (air exposure)",
+    "\u26a1 INCREASE EFFICIENCY \u2192 Currently 22.4%, target >70%",
+    "\ud83d\udd2c Consider: Increase electrode surface area",
+    "\ud83d\udd2c Consider: Use activated carbon cloth electrodes"
+  ],
+  "maintenance": [
+    {
+      "task": "Check substrate level",
+      "frequency": "Every 48 hours",
+      "priority": "HIGH"
+    },
+    {
+      "task": "Measure pH",
+      "frequency": "Weekly",
+      "priority": "MEDIUM"
+    },
+    {
+      "task": "Clean electrodes",
+      "frequency": "Monthly",
+      "priority": "MEDIUM"
+    },
+    {
+      "task": "Replace membrane",
+      "frequency": "Every 3 months",
+      "priority": "LOW"
+    },
+    {
+      "task": "Refresh bacterial culture",
+      "frequency": "Every 6 months",
+      "priority": "LOW"
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFC Monitoring Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-label {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-unit {
+            font-size: 0.5em;
+            color: #888;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .file-label {
+            background: #10b981;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            display: inline-block;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        .file-label:hover {
+            background: #059669;
+            transform: scale(1.05);
+        }
+        
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Microbial Fuel Cell Monitor</h1>
+            <p class="subtitle">Real-time Performance Dashboard</p>
+        </header>
+
+        <div class="controls">
+            <label for="fileInput" class="file-label">📁 Load CSV Data</label>
+            <input type="file" id="fileInput" accept=".csv">
+            <div id="status" class="status" style="display:none;"></div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Current Voltage</div>
+                <div class="stat-value" id="currentVoltage">--.---<span class="stat-unit">V</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average Voltage</div>
+                <div class="stat-value" id="avgVoltage">--.---<span class="stat-unit">V</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Max Voltage</div>
+                <div class="stat-value" id="maxVoltage">--.---<span class="stat-unit">V</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Readings</div>
+                <div class="stat-value" id="totalReadings">0<span class="stat-unit"></span></div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h2 class="chart-title">📈 Voltage Over Time</h2>
+            <canvas id="voltageChart"></canvas>
+        </div>
+
+        <div class="chart-container">
+            <h2 class="chart-title">📊 Voltage Distribution</h2>
+            <canvas id="histogramChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        let voltageChart;
+        let histogramChart;
+        let allData = [];
+
+        // Initialize charts
+        function initCharts() {
+            // Voltage over time chart
+            const ctx1 = document.getElementById('voltageChart').getContext('2d');
+            voltageChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Voltage (V)',
+                        data: [],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Voltage (V)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Histogram chart
+            const ctx2 = document.getElementById('histogramChart').getContext('2d');
+            histogramChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Frequency',
+                        data: [],
+                        backgroundColor: '#10b981',
+                        borderColor: '#059669',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Frequency'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Voltage Range (V)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load CSV file
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const csv = e.target.result;
+                    parseCSV(csv);
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // Parse CSV data
+        function parseCSV(csv) {
+            const lines = csv.split('\n');
+            allData = [];
+            
+            // Skip header line
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (line) {
+                    const parts = line.split(',');
+                    if (parts.length >= 5) {
+                        allData.push({
+                            timestamp: parts[0],
+                            timeSec: parseFloat(parts[1]),
+                            rawADC: parseInt(parts[2]),
+                            sigVoltage: parseFloat(parts[3]),
+                            scaledVoltage: parseFloat(parts[4])
+                        });
+                    }
+                }
+            }
+
+            if (allData.length > 0) {
+                updateDashboard();
+                showStatus(`✓ Loaded ${allData.length} readings successfully!`, 'success');
+            } else {
+                showStatus('⚠ No valid data found in file', 'info');
+            }
+        }
+
+        // Update dashboard with data
+        function updateDashboard() {
+            // Calculate statistics
+            const voltages = allData.map(d => d.scaledVoltage);
+            const currentVoltage = voltages[voltages.length - 1];
+            const avgVoltage = voltages.reduce((a, b) => a + b, 0) / voltages.length;
+            const maxVoltage = Math.max(...voltages);
+
+            // Update stat cards
+            document.getElementById('currentVoltage').innerHTML = 
+                currentVoltage.toFixed(3) + '<span class="stat-unit">V</span>';
+            document.getElementById('avgVoltage').innerHTML = 
+                avgVoltage.toFixed(3) + '<span class="stat-unit">V</span>';
+            document.getElementById('maxVoltage').innerHTML = 
+                maxVoltage.toFixed(3) + '<span class="stat-unit">V</span>';
+            document.getElementById('totalReadings').innerHTML = 
+                allData.length + '<span class="stat-unit"></span>';
+
+            // Update voltage chart
+            const labels = allData.map((d, i) => i < 20 || i % 10 === 0 ? d.timestamp.split(' ')[1] : '');
+            voltageChart.data.labels = labels;
+            voltageChart.data.datasets[0].data = voltages;
+            voltageChart.update();
+
+            // Create histogram
+            createHistogram(voltages);
+        }
+
+        // Create histogram
+        function createHistogram(voltages) {
+            const min = Math.min(...voltages);
+            const max = Math.max(...voltages);
+            const binCount = 10;
+            const binSize = (max - min) / binCount;
+            
+            const bins = new Array(binCount).fill(0);
+            const labels = [];
+            
+            for (let i = 0; i < binCount; i++) {
+                const binStart = min + (i * binSize);
+                const binEnd = binStart + binSize;
+                labels.push(binStart.toFixed(2) + '-' + binEnd.toFixed(2));
+                
+                voltages.forEach(v => {
+                    if (v >= binStart && v < binEnd) {
+                        bins[i]++;
+                    }
+                });
+            }
+
+            histogramChart.data.labels = labels;
+            histogramChart.data.datasets[0].data = bins;
+            histogramChart.update();
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+            status.style.display = 'block';
+        }
+
+        // Initialize on page load
+        initCharts();
+    </script>
+</body>
+</html>

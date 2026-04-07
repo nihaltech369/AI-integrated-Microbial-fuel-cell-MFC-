@@ -1,0 +1,68 @@
+🚀 MFC MONITORING SYSTEM - QUICK START GUIDE
+===============================================
+
+📌 STEP 1: BASIC DATA COLLECTION
+---------------------------------
+1. Upload Arduino code to board
+2. Close Serial Monitor
+3. Open Command Prompt:
+   cd "C:\Users\nihal\OneDrive\Documents\mfc project"
+   python mfc_data_logger.py
+4. Let run, then Ctrl+C to stop
+
+📌 STEP 2: VIEW DASHBOARD
+--------------------------
+1. Double-click: mfc_complete_dashboard.html
+2. Click "Load MFC Data" → select mfc_data.csv
+3. Click "Load AI Predictions" → select ai_predictions.csv
+4. Explore charts and statistics
+
+📌 STEP 3: TRAIN AI MODEL
+--------------------------
+1. Collect at least 100+ data points first
+2. Open Command Prompt:
+   python mfc_ai_predictor.py
+3. Wait 1-2 minutes for training
+4. Check generated files:
+   - mfc_ai_analysis.png
+   - ai_predictions.csv
+   - mfc_lstm_model.h5
+
+📌 STEP 4: LIVE MONITORING
+---------------------------
+1. Make sure Arduino is running
+2. Close Serial Monitor
+3. Open Command Prompt:
+   python mfc_live_server.py
+4. Open browser: http://localhost:5000
+5. Watch live data stream!
+6. Press Ctrl+C in terminal to stop server
+
+===============================================
+⚠️ IMPORTANT REMINDERS
+===============================================
+- Always close Serial Monitor before running Python scripts
+- COM16 is your Arduino port
+- Keep Arduino powered and connected
+- Save data regularly with Ctrl+C
+- Check mfc_data.csv has data before running AI
+
+===============================================
+🔧 COMMON ISSUES
+===============================================
+"Access denied" → Close Serial Monitor
+"File not found" → Check you're in correct folder
+"Module not found" → Run: pip install [module]
+No data in dashboard → Verify CSV format
+Port busy → Only one program can use COM16 at a time
+
+===============================================
+📞 FILES TO KEEP
+===============================================
+✓ All .py files (Python scripts)
+✓ All .html files (Dashboards)
+✓ Arduino .ino file (Sensor code)
+✓ mfc_data.csv (Your collected data)
+✓ ai_predictions.csv (AI results)
+✓ mfc_lstm_model.h5 (Trained model)
+✓ This guide!

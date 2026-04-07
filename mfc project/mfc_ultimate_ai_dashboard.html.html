@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Ultimate MFC AI Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            max-width: 1920px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header-subtitle {
+            font-size: 1.3em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .badges-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9em;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        /* Controls */
+        .controls {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .controls h3 {
+            margin-bottom: 15px;
+            color: #a5b4fc;
+        }
+        
+        .file-label {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            display: inline-block;
+            margin: 5px;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .file-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+        
+        .file-label.ai {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+        
+        .file-label.ai:hover {
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+        
+        #fileInput, #aiFileInput, #recommendationsInput {
+            display: none;
+        }
+        
+        .status {
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+        
+        .status.success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            color: #6ee7b7;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+        
+        .stat-card.voltage::before {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .stat-card.temperature::before {
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+        }
+        
+        .stat-card.humidity::before {
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+        }
+        
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-card.temperature .stat-value {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stat-card.humidity .stat-value {
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stat-unit {
+            font-size: 0.4em;
+            color: #64748b;
+        }
+        
+        /* Charts */
+        .chart-container {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .chart-container.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .chart-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a5b4fc, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* AI Recommendations Section */
+        .ai-recommendations {
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(245, 87, 108, 0.3);
+            box-shadow: 0 15px 50px rgba(245, 87, 108, 0.2);
+        }
+        
+        .ai-recommendations h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .recommendation-card {
+            background: rgba(30, 41, 59, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid #f5576c;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        
+        .recommendation-card.critical {
+            border-left-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .recommendation-card.warning {
+            border-left-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+        
+        .recommendation-card.success {
+            border-left-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .recommendation-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #f5576c;
+        }
+        
+        .recommendation-card.critical .recommendation-title {
+            color: #fca5a5;
+        }
+        
+        .recommendation-card.warning .recommendation-title {
+            color: #fcd34d;
+        }
+        
+        .recommendation-card.success .recommendation-title {
+            color: #6ee7b7;
+        }
+        
+        .recommendation-message {
+            color: #cbd5e1;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .recommendation-actions {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .recommendation-actions li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        
+        .recommendation-actions li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #f5576c;
+            font-weight: 700;
+        }
+        
+        /* Optimizations Section */
+        .optimizations-section {
+            background: rgba(30, 41, 59, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .optimizations-section h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #a5b4fc;
+        }
+        
+        .optimization-item {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+        
+        .optimization-item:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateX(10px);
+        }
+        
+        /* Alerts Section */
+        .alerts-section {
+            background: rgba(239, 68, 68, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            margin-bottom: 20px;
+        }
+        
+        .alert-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.95);
+            border-left: 4px solid #ef4444;
+        }
+        
+        .alert-title {
+            font-weight: 700;
+            color: #fca5a5;
+            margin-bottom: 5px;
+        }
+        
+        .alert-message {
+            color: #cbd5e1;
+            margin-bottom: 5px;
+        }
+        
+        .alert-recommendation {
+            color: #94a3b8;
+            font-style: italic;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .recommendations-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="header">
+            <h1>🚀 ULTIMATE MFC AI DASHBOARD</h1>
+            <p class="header-subtitle">Advanced Multi-Sensor Monitoring + AI-Powered Optimization</p>
+            <div class="badges-container">
+                <span class="badge">⚡ Real-Time Analytics</span>
+                <span class="badge">🤖 AI Predictions</span>
+                <span class="badge">🧠 Smart Recommendations</span>
+                <span class="badge">🌡️ Multi-Sensor</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <h3>📂 Data Management</h3>
+            <label for="fileInput" class="file-label">📊 Load Sensor Data (CSV)</label>
+            <input type="file" id="fileInput" accept=".csv">
+            
+            <label for="aiFileInput" class="file-label ai">🤖 Load AI Predictions (CSV)</label>
+            <input type="file" id="aiFileInput" accept=".csv">
+            
+            <label for="recommendationsInput" class="file-label ai">🧠 Load AI Recommendations (JSON)</label>
+            <input type="file" id="recommendationsInput" accept=".json">
+            
+            <div id="status" class="status" style="display:none;"></div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card voltage">
+                <div class="stat-label">⚡ Current Voltage</div>
+                <div class="stat-value" id="currentVoltage">--.---<span class="stat-unit">V</span></div>
+            </div>
+            <div class="stat-card voltage">
+                <div class="stat-label">⚡ Average Voltage</div>
+                <div class="stat-value" id="avgVoltage">--.---<span class="stat-unit">V</span></div>
+            </div>
+            <div class="stat-card temperature">
+                <div class="stat-label">🌡️ Current Temp</div>
+                <div class="stat-value" id="currentTemp">--.-<span class="stat-unit">°C</span></div>
+            </div>
+            <div class="stat-card temperature">
+                <div class="stat-label">🌡️ Average Temp</div>
+                <div class="stat-value" id="avgTemp">--.-<span class="stat-unit">°C</span></div>
+            </div>
+            <div class="stat-card humidity">
+                <div class="stat-label">💧 Current Humidity</div>
+                <div class="stat-value" id="currentHumidity">--.-<span class="stat-unit">%</span></div>
+            </div>
+            <div class="stat-card humidity">
+                <div class="stat-label">💧 Avg Humidity</div>
+                <div class="stat-value" id="avgHumidity">--.-<span class="stat-unit">%</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">📊 Total Readings</div>
+                <div class="stat-value" id="totalReadings">0<span class="stat-unit"></span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🤖 AI Predictions</div>
+                <div class="stat-value" id="aiCount">0<span class="stat-unit"></span></div>
+            </div>
+        </div>
+
+        <div id="alertsSection" class="alerts-section" style="display:none;">
+            <h3 style="text-align:center; color:#fca5a5; margin-bottom:15px;">⚠️ ALERTS & WARNINGS</h3>
+            <div id="alertsContainer"></div>
+        </div>
+
+        <div id="aiRecommendations" class="ai-recommendations" style="display:none;">
+            <h2>🧠 AI-POWERED RECOMMENDATIONS</h2>
+            <div id="recommendationsGrid" class="recommendations-grid"></div>
+        </div>
+
+        <div id="optimizationsSection" class="optimizations-section" style="display:none;">
+            <h3>💡 OPTIMIZATION SUGGESTIONS</h3>
+            <div id="optimizationsContainer"></div>
+        </div>
+
+        <div class="chart-container full-width">
+            <h2 class="chart-title">⚡ Voltage: Historical Data + AI Predictions</h2>
+            <canvas id="voltageChart"></canvas>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-container">
+                <h2 class="chart-title">🌡️ Temperature: Historical + AI Forecast</h2>
+                <canvas id="temperatureChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">💧 Humidity Timeline</h2>
+                <canvas id="humidityChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container full-width">
+            <h2 class="chart-title">🔬 Multi-Parameter Correlation Analysis</h2>
+            <canvas id="correlationChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        let voltageChart, temperatureChart, humidityChart, correlationChart;
+        let sensorData = [];
+        let aiPredictions = [];
+        let recommendations = null;
+
+        // Initialize charts
+        function initCharts() {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        labels: { color: '#e2e8f0' }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#94a3b8' },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    },
+                    y: {
+                        ticks: { color: '#94a3b8' },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    }
+                }
+            };
+
+            // Voltage chart
+            voltageChart = new Chart(document.getElementById('voltageChart'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Actual Voltage',
+                            data: [],
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'AI Predictions',
+                            data: [],
+                            borderColor: '#f5576c',
+                            borderWidth: 3,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            pointRadius: 6
+                        }
+                    ]
+                },
+                options: { ...chartOptions, aspectRatio: 3 }
+            });
+
+            // Temperature chart
+            temperatureChart = new Chart(document.getElementById('temperatureChart'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Actual Temperature',
+                            data: [],
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'AI Predictions',
+                            data: [],
+                            borderColor: '#ef4444',
+                            borderWidth: 3,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            pointRadius: 6
+                        }
+                    ]
+                },
+                options: chartOptions
+            });
+
+            // Humidity chart
+            humidityChart = new Chart(document.getElementById('humidityChart'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Humidity',
+                        data: [],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Correlation chart
+            correlationChart = new Chart(document.getElementById('correlationChart'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Voltage (V)',
+                            data: [],
+                            borderColor: '#667eea',
+                            yAxisID: 'y',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Temperature (°C)',
+                            data: [],
+                            borderColor: '#f59e0b',
+                            yAxisID: 'y1',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Humidity (%)',
+                            data: [],
+                            borderColor: '#06b6d4',
+                            yAxisID: 'y2',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    ...chartOptions,
+                    aspectRatio: 3,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            title: { display: true, text: 'Voltage (V)', color: '#667eea' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            position: 'right',
+                            ticks: { color: '#94a3b8' },
+                            grid: { drawOnChartArea: false },
+                            title: { display: true, text: 'Temperature (°C)', color: '#f59e0b' }
+                        },
+                        y2: {
+                            type: 'linear',
+                            display: false
+                        },
+                        x: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load sensor data
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    parseSensorCSV(e.target.result);
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // Load AI predictions
+        document.getElementById('aiFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    parseAIPredictions(e.target.result);
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // Load AI recommendations
+        document.getElementById('recommendationsInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    recommendations = JSON.parse(e.target.result);
+                    displayRecommendations();
+                    showStatus('✓ AI Recommendations loaded!', 'success');
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // Parse sensor CSV
+        function parseSensorCSV(csv) {
+            const lines = csv.split('\n');
+            sensorData = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (line) {
+                    const parts = line.split(',');
+                    if (parts.length >= 7) {
+                        sensorData.push({
+                            timestamp: parts[0],
+                            timeSec: parseFloat(parts[1]),
+                            rawADC: parseInt(parts[2]),
+                            sigVoltage: parseFloat(parts[3]),
+                            scaledVoltage: parseFloat(parts[4]),
+                            temperature: parseFloat(parts[5]),
+                            humidity: parseFloat(parts[6])
+                        });
+                    }
+                }
+            }
+
+            if (sensorData.length > 0) {
+                updateDashboard();
+                showStatus(`✓ Loaded ${sensorData.length} sensor readings!`, 'success');
+            }
+        }
+
+        // Parse AI predictions
+        function parseAIPredictions(csv) {
+            const lines = csv.split('\n');
+            aiPredictions = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (line) {
+                    const parts = line.split(',');
+                    if (parts.length >= 3) {
+                        aiPredictions.push({
+                            reading: parseInt(parts[0]),
+                            voltage: parseFloat(parts[1]),
+                            temperature: parseFloat(parts[2])
+                        });
+                    }
+                }
+            }
+
+            if (aiPredictions.length > 0) {
+                document.getElementById('aiCount').innerHTML = 
+                    aiPredictions.length + '<span class="stat-unit"></span>';
+                updateDashboard();
+                showStatus(`✓ Loaded ${aiPredictions.length} AI predictions!`, 'success');
+            }
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            if (sensorData.length === 0) return;
+
+            const voltages = sensorData.map(d => d.scaledVoltage);
+            const temperatures = sensorData.map(d => d.temperature);
+            const humidities = sensorData.map(d => d.humidity);
+            const labels = sensorData.map((d, i) => i + 1);
+
+            // Update stats
+            document.getElementById('currentVoltage').innerHTML = 
+                voltages[voltages.length - 1].toFixed(3) + '<span class="stat-unit">V</span>';
+            document.getElementById('avgVoltage').innerHTML = 
+                (voltages.reduce((a, b) => a + b) / voltages.length).toFixed(3) + '<span class="stat-unit">V</span>';
+            document.getElementById('currentTemp').innerHTML = 
+                temperatures[temperatures.length - 1].toFixed(1) + '<span class="stat-unit">°C</span>';
+            document.getElementById('avgTemp').innerHTML = 
+                (temperatures.reduce((a, b) => a + b) / temperatures.length).toFixed(1) + '<span class="stat-unit">°C</span>';
+            document.getElementById('currentHumidity').innerHTML = 
+                humidities[humidities.length - 1].toFixed(1) + '<span class="stat-unit">%</span>';
+            document.getElementById('avgHumidity').innerHTML = 
+                (humidities.reduce((a, b) => a + b) / humidities.length).toFixed(1) + '<span class="stat-unit">%</span>';
+            document.getElementById('totalReadings').innerHTML = 
+                sensorData.length + '<span class="stat-unit"></span>';
+
+            // Update voltage chart
+            voltageChart.data.labels = labels;
+            voltageChart.data.datasets[0].data = voltages;
+            if (aiPredictions.length > 0) {
+                const predLabels = aiPredictions.map((p, i) => sensorData.length + i + 1);
+                const predVoltages = aiPredictions.map(p => p.voltage);
+                voltageChart.data.labels = [...labels, ...predLabels];
+                voltageChart.data.datasets[1].data = new Array(sensorData.length).fill(null).concat(predVoltages);
+            }
+            voltageChart.update();
+
+            // Update temperature chart
+            temperatureChart.data.labels = labels;
+            temperatureChart.data.datasets[0].data = temperatures;
+            if (aiPredictions.length > 0) {
+                const predLabels = aiPredictions.map((p, i) => sensorData.length + i + 1);
+                const predTemps = aiPredictions.map(p => p.temperature);
+                temperatureChart.data.labels = [...labels, ...predLabels];
+                temperatureChart.data.datasets[1].data = new Array(sensorData.length).fill(null).concat(predTemps);
+            }
+            temperatureChart.update();
+
+            // Update humidity chart
+            humidityChart.data.labels = labels;
+            humidityChart.data.datasets[0].data = humidities;
+            humidityChart.update();
+
+            // Update correlation chart
+            correlationChart.data.labels = labels;
+            correlationChart.data.datasets[0].data = voltages;
+            correlationChart.data.datasets[1].data = temperatures;
+            correlationChart.data.datasets[2].data = humidities;
+            correlationChart.update();
+        }
+
+        // Display recommendations
+        function displayRecommendations() {
+            if (!recommendations) return;
+
+            // Display alerts
+            if (recommendations.alerts && recommendations.alerts.length > 0) {
+                document.getElementById('alertsSection').style.display = 'block';
+                const alertsHtml = recommendations.alerts.map(alert => `
+                    <div class="alert-item">
+                        <div class="alert-title">${alert.title}</div>
+                        <div class="alert-message">${alert.message}</div>
+                        <div class="alert-recommendation">💡 ${alert.recommendation}</div>
+                    </div>
+                `).join('');
+                document.getElementById('alertsContainer').innerHTML = alertsHtml;
+            }
+
+            // Display recommendations
+            if (recommendations.recommendations && recommendations.recommendations.length > 0) {
+                document.getElementById('aiRecommendations').style.display = 'block';
+                const recsHtml = recommendations.recommendations.map(rec => `
+                    <div class="recommendation-card ${rec.level}">
+                        <div class="recommendation-title">${rec.title}</div>
+                        <div class="recommendation-message">${rec.message}</div>
+                        <ul class="recommendation-actions">
+                            ${rec.actions.map(action => `<li>${action}</li>`).join('')}
+                        </ul>
+                    </div>
+                `).join('');
+                document.getElementById('recommendationsGrid').innerHTML = recsHtml;
+            }
+
+            // Display optimizations
+            if (recommendations.optimizations && recommendations.optimizations.length > 0) {
+                document.getElementById('optimizationsSection').style.display = 'block';
+                const optsHtml = recommendations.optimizations.map(opt => `
+                    <div class="optimization-item">${opt}</div>
+                `).join('');
+                document.getElementById('optimizationsContainer').innerHTML = optsHtml;
+            }
+        }
+
+        // Show status
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+            status.style.display = 'block';
+            setTimeout(() => status.style.display = 'none', 5000);
+        }
+
+        // Initialize
+        initCharts();
+    </script>
+</body>
+</html>
